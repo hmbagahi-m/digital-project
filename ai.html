@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Voice Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #e0e7ff, #f4f4f9);
+            color: #222;
+            text-align: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 35px 25px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #1d4ed8;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        #start-btn {
+            width: 100%;
+            padding: 16px 20px;
+            margin: 20px 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            background: #2563eb;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #start-btn:hover {
+            background: #1d4ed8;
+        }
+
+        #start-btn:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+        }
+
+        #output {
+            min-height: 55px;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f1f5f9;
+            border-radius: 10px;
+            color: #334155;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .commands {
+            margin-top: 20px;
+            text-align: left;
+            line-height: 1.9;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .commands h3 {
+            color: #1e293b;
+        }
+
+        .note {
+            margin-top: 18px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+        <h1>🎙️ Smart Voice Assistant</h1>
+
+        <p class="subtitle">
+            Press the button and tell me which website to open.
+        </p>
+
+        <button id="start-btn" type="button">
+            🎙️ Click to Speak
+        </button>
+
+        <p id="output" role="status" aria-live="polite">
+            Click the button and say "Open Google".
+        </p>
+
+        <div class="commands">
+            <h3>Available Voice Commands</h3>
+            <ul>
+                <li>Open Google</li>
+                <li>Open YouTube</li>
+                <li>Open Dazzling Skill</li>
+                <li>Open ChatGPT</li>
+                <li>Open Claude</li>
+                <li>Open Facebook</li>
+                <li>Open Instagram</li>
+                <li>Open my video</li>
+                <li>open song</li>
+            </ul>
+        </div>
+
+        <p class="note">
+            Microphone permission is required.
+            For best results, use Google Chrome over HTTPS
+            or on localhost.
+        </p>
+    </main>
+
+    <script>
+        (() => {
+            "use strict";
+
+            const startBtn = document.getElementById("start-btn");
+            const output = document.getElementById("output");
+
+            // Support browsers that provide the Web Speech API.
+            const SpeechRecognition =
+                window.SpeechRecognition ||
+                window.webkitSpeechRecognition;
+
+            if (!SpeechRecognition) {
+                startBtn.disabled = true;
+
+                output.textContent =
+                    "Speech recognition is not supported in this browser. " +
+                    "Please try an updated version of Google Chrome.";
+
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+
+            recognition.lang = "en-US";
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 3;
+
+            let isListening = false;
+
+            // Website commands and their destinations.
+            const websites = [
+                {
+                    phrases: ["open google", "google kholo"],
+                    name: "Google",
+                    url: "https://www.google.com/"
+                },
+                {
+                    phrases: ["open Facebook", "facebook kholo"],
+                    name: "Facebook",
+                    url: "https://www.facebook.com/"
+                },
+                 {
+                    phrases: ["open My video", "My video kholo"],
+                    name: "My video",
+                    url: "https://www.youtube.com/embed/tgbNymZ7vqY?autoplay=1&mute=1"
+                },
+                 {
+                    phrases: ["open song", "song kholo"],
+                    name: "song",
+                    url: "https://www.youtube.com/embed/49_Ph2q6uIM?si=yRART1m-bJOZPXFW?autoplay=1&mute=1"
+                },
+    
+                {
+                    phrases: ["open Instagram", "Instagram kholo"],
+                    name: "Instagram",
+                    url: "https://www.instagram.com/"
+                },
+
+                {
+                    phrases: ["open youtube", "youtube kholo"],
+                    name: "YouTube",
+                    url: "https://www.youtube.com/"
+                },
+                {
+                    phrases: [
+                        "open dazzling skill",
+                        "open dazzling skills",
+                        "dazzling skill kholo"
+                    ],
+                    name: "Dazzling Skill",
+                    url: "https://dazzlingskill.com/"
+                },
+                {
+                    phrases: ["open chat gpt", "chatgpt kholo"],
+                    name: "ChatGPT",
+                    url: "https://chatgpt.com/"
+                },
+                {
+                    phrases: [
+                        "open claude",
+                        "open cloud",
+                        "claude kholo",
+                        "cloud kholo"
+                    ],
+                    name: "Claude",
+                    url: "https://claude.ai/new"
+                }
+            ];
+
+            function normalizeText(text) {
+                return text
+                    .toLowerCase()
+                    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            }
+
+            function findWebsite(transcript) {
+                const spokenText = normalizeText(transcript);
+
+                return websites.find(website =>
+                    website.phrases.some(phrase => {
+                        const command = normalizeText(phrase);
+
+                        return spokenText === command ||
+                            spokenText.includes(command);
+                    })
+                );
+            }
+
+            function startListening() {
+                if (isListening) {
+                    return;
+                }
+
+                try {
+                    recognition.start();
+                } catch (error) {
+                    output.textContent =
+                        "Could not start listening. Please try again.";
+
+                    console.error("Recognition start error:", error);
+                }
+            }
+
+            startBtn.addEventListener("click", startListening);
+
+            recognition.onstart = () => {
+                isListening = true;
+                startBtn.textContent = "🎙️ Listening...";
+                startBtn.disabled = true;
+                output.textContent =
+                    "Listening... Please speak your command.";
+            };
+
+            recognition.onresult = (event) => {
+                const results = event.results[event.resultIndex];
+
+                if (!results || !results[0]) {
+                    output.textContent =
+                        "No speech detected. Please try again.";
+                    return;
+                }
+
+                const transcript = results[0].transcript.trim();
+
+                output.textContent = `You said: "${transcript}"`;
+
+                const website = findWebsite(transcript);
+
+                if (website) {
+                    output.textContent =
+                        `Opening ${website.name}...`;
+
+                    // Navigate in the current tab.
+                    // This avoids popup blockers affecting window.open().
+                    window.location.assign(website.url);
+                } else {
+                    output.textContent =
+                        `Command not recognized: "${transcript}". ` +
+                        'Please say "Open Google", "Open YouTube", ' +
+                        '"Open Dazzling Skill", "Open ChatGPT", ' +
+                        'or "Open Claude".';
+                }
+            };
+
+            recognition.onerror = (event) => {
+                
+                console.error(
+                    "Speech recognition error:",
+                    event.error
+                );
+
+                const messages = {
+                    "not-allowed":
+                        "Microphone permission denied. Allow microphone access in your browser settings.",
+                    "service-not-allowed":
+                        "Speech recognition service is blocked by the browser.",
+                    "no-speech":
+                        "No voice detected. Please speak clearly and try again.",
+                    "audio-capture":
+                        "No microphone was found. Check your microphone connection.",
+                    "network":
+                        "A network error occurred. Check your internet connection.",
+                    "aborted":
+                        "Listening was cancelled. Please try again."
+                };
+
+                output.textContent =
+                    messages[event.error] ||
+                    `Speech recognition error: ${event.error}. Please try again.`;
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                startBtn.disabled = false;
+                startBtn.textContent = "🎙️ Click to Speak";
+            };
+        })();
+    </script>
+
+</body>
+</html>
